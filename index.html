@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Primeiro Token - Web3</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        input, button { margin: 5px 0; padding: 10px; width: 300px; display: block; }
+        button { background-color: #f6851b; color: white; border: none; cursor: pointer; font-weight: bold; }
+        hr { margin: 20px 0; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+
+    <h1>Transferência de Token</h1>
+    
+    <button id="btnConectar" onclick="conectarCarteira()">Conectar MetaMask</button>
+    <p id="statusCarteira">Carteira não conectada</p>
+
+    <hr>
+
+    <h3>Enviar Tokens</h3>
+    <input type="text" id="enderecoDestino" placeholder="Endereço da carteira de destino">
+    <input type="number" id="quantidade" placeholder="Quantidade de tokens">
+    <button onclick="enviarToken()">Enviar Token</button>
+    
+    <p id="statusTransacao" style="color: blue; font-weight: bold;"></p>
+
+    <script>
+        const contractAddress = "0x201cc0e014ec5ed7afb3691a3fa02d663d31e13a"; 
+        
+        // 2. A ABI (Application Binary Interface) - A "receita" de como falar com as funções do seu contrato
+        const contractABI = [
+            "function transfer(address _para, uint256 _quantidade) public"
+        ];
+
+        let provider;
+        let signer;
+        let contract;
+
+        async function conectarCarteira() {
+            if (window.ethereum) {
+                try {
+                    // Pede permissão à MetaMask
+                    await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    provider = new ethers.providers.Web3Provider(window.ethereum);
+                    signer = provider.getSigner();
+                    const endereco = await signer.getAddress();
+                    
+                    document.getElementById("statusCarteira").innerText = "Conectado: " + endereco;
+                    document.getElementById("btnConectar").innerText = "Carteira Conectada";
+                    
+                    // Prepara o contrato para uso
+                    contract = new ethers.Contract(contractAddress, contractABI, signer);
+                    
+                    // ALERTA PARA O SEU 2º PRINT DO TRABALHO!
+                    alert("Atenção: Tire o seu 2º print agora! Ele mostra a tela do site com a carteira conectada.");
+                } catch (error) {
+                    console.error("Erro ao conectar", error);
+                }
+            } else {
+                alert("Por favor, instale a MetaMask no seu navegador!");
+            }
+        }
+
+        async function enviarToken() {
+            const destino = document.getElementById("enderecoDestino").value;
+            const qtd = document.getElementById("quantidade").value;
+
+            if(!destino || !qtd) {
+                alert("Preencha todos os campos!");
+                return;
+            }
+
+            try {
+                document.getElementById("statusTransacao").innerText = "Aguardando confirmação na MetaMask...";
+                
+                // Dispara a função transfer na blockchain
+                const tx = await contract.transfer(destino, qtd);
+                
+                document.getElementById("statusTransacao").innerText = "Enviando para a rede... Aguarde.";
+                
+                // Espera o bloco ser minerado
+                await tx.wait();
+                
+                document.getElementById("statusTransacao").innerText = "Sucesso! Transação confirmada. Hash: " + tx.hash;
+                
+                // ALERTA PARA O SEU 3º PRINT DO TRABALHO!
+                alert("Sucesso! Copie o Hash gerado na tela, jogue no Sepolia Etherscan e tire o seu 3º print!");
+                
+            } catch (error) {
+                console.error("Erro na transação", error);
+                document.getElementById("statusTransacao").innerText = "Erro ao enviar. Verifique se você tem saldo.";
+            }
+        }
+    </script>
+</body>
+</html>
