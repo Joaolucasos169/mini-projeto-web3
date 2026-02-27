@@ -30,4 +30,4 @@ Este repositório contém o código-fonte de uma aplicação descentralizada (dA
 
 1. Clone este repositório para a sua máquina:
    ```bash
-   git clone [https://github.com/SEU-USUARIO/integracao-web3-token.git](https://github.com/SEU-USUARIO/integracao-web3-token.git)
+   git clone (https://github.com/Joaolucasos169/mini-projeto-web3.git)
